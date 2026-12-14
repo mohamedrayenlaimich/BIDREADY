@@ -1,0 +1,28 @@
+# JavaScript
+node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Local data and generated files
+backend/storage/
+*.log
+coverage/
+.coverage
+
+# Editors and operating systems
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

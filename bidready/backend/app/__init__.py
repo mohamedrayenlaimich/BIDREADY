@@ -1,0 +1,1 @@
+"""BidReady backend application package."""
