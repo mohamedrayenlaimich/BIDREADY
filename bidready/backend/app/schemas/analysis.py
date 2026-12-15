@@ -16,6 +16,7 @@ RequirementCategory = Literal[
 ]
 ReviewStatus = Literal["NEEDS_REVIEW", "VERIFIED", "REJECTED"]
 AnalysisStatus = Literal["PENDING", "PROCESSING", "COMPLETED", "FAILED"]
+ObligationType = Literal["mandatory", "conditional", "optional", "evaluation", "contractual"]
 
 
 class AnalysisJobResponse(BaseModel):
@@ -47,6 +48,9 @@ class TenderRequirementResponse(BaseModel):
     description: str
     category: RequirementCategory
     mandatory: bool
+    requirement_code: str | None = None
+    obligation_type: ObligationType = "mandatory"
+    condition_text: str | None = None
     confidence: float | None = Field(ge=0, le=1)
     review_status: ReviewStatus
     evidence: list[RequirementEvidenceResponse]

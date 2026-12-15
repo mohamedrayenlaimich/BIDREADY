@@ -1,0 +1,256 @@
+{
+  "document_id": "bdr-it-2026-014",
+  "title": "Simulated Procurement Tender: Supply, Delivery and Installation of IT Equipment",
+  "pdf_path": "tests/fixtures/BidReady_Sample_Tender_IT_Equipment.pdf",
+  "verified_by": "Manual review of BidReady_Sample_Tender_IT_Equipment.pdf",
+  "expected_requirements": [
+    {
+      "id": "A1",
+      "requirement_code": "A1",
+      "category": "ADMINISTRATIVE",
+      "obligation_type": "mandatory",
+      "page_number": 2,
+      "evidence_quotation": "• A1. The bidder must provide a valid business registration certificate or equivalent legal registration document."
+    },
+    {
+      "id": "A2",
+      "requirement_code": "A2",
+      "category": "ADMINISTRATIVE",
+      "obligation_type": "mandatory",
+      "page_number": 2,
+      "evidence_quotation": "• A2. The bidder must provide a tax compliance certificate valid on the submission deadline."
+    },
+    {
+      "id": "A3",
+      "requirement_code": "A3",
+      "category": "ADMINISTRATIVE",
+      "obligation_type": "mandatory",
+      "page_number": 2,
+      "evidence_quotation": "• A3. The bidder must provide a signed declaration confirming that it is not insolvent and is not subject to liquidation proceedings."
+    },
+    {
+      "id": "A4",
+      "requirement_code": "A4",
+      "category": "ADMINISTRATIVE",
+      "obligation_type": "mandatory",
+      "page_number": 2,
+      "evidence_quotation": "• A4. The bidder must provide a signed offer letter identifying the tender reference and the total offer price."
+    },
+    {
+      "id": "A5",
+      "requirement_code": "A5",
+      "category": "ELIGIBILITY",
+      "obligation_type": "mandatory",
+      "page_number": 2,
+      "evidence_quotation": "• A5. The bidder must provide evidence of at least two completed IT equipment supply contracts during the last five years, including client references or completion certificates."
+    },
+    {
+      "id": "A6",
+      "requirement_code": "A6",
+      "category": "ELIGIBILITY",
+      "obligation_type": "conditional",
+      "page_number": 2,
+      "evidence_quotation": "• A6. The bidder must provide manufacturer authorization or an authorized reseller certificate for the proposed equipment, where applicable."
+    },
+    {
+      "id": "A7",
+      "requirement_code": "A7",
+      "category": "ADMINISTRATIVE",
+      "obligation_type": "mandatory",
+      "page_number": 2,
+      "evidence_quotation": "• A7. The bidder must confirm acceptance of the 30-calendar-day delivery and installation period."
+    },
+    {
+      "id": "T1",
+      "requirement_code": "T1",
+      "category": "TECHNICAL",
+      "obligation_type": "mandatory",
+      "page_number": 2,
+      "evidence_quotation": "• T1. Provide a compliance matrix responding separately to every minimum technical specification in Section 2."
+    },
+    {
+      "id": "T2",
+      "requirement_code": "T2",
+      "category": "TECHNICAL",
+      "obligation_type": "mandatory",
+      "page_number": 2,
+      "evidence_quotation": "• T2. Provide manufacturer, model number and datasheet for each proposed equipment item."
+    },
+    {
+      "id": "T3",
+      "requirement_code": "T3",
+      "category": "TECHNICAL",
+      "obligation_type": "mandatory",
+      "page_number": 2,
+      "evidence_quotation": "• T3. Confirm that all supplied equipment will be new, unused and from the current manufacturer product line."
+    },
+    {
+      "id": "T4",
+      "requirement_code": "T4",
+      "category": "TECHNICAL",
+      "obligation_type": "mandatory",
+      "page_number": 2,
+      "evidence_quotation": "• T4. Describe the proposed delivery, installation, configuration and acceptance-testing methodology."
+    },
+    {
+      "id": "T5",
+      "requirement_code": "T5",
+      "category": "TECHNICAL",
+      "obligation_type": "mandatory",
+      "page_number": 2,
+      "evidence_quotation": "• T5. Provide a warranty statement identifying warranty duration, coverage and support contact procedure."
+    },
+    {
+      "id": "T6",
+      "requirement_code": "T6",
+      "category": "TECHNICAL",
+      "obligation_type": "mandatory",
+      "page_number": 2,
+      "evidence_quotation": "• T6. Provide a project schedule showing delivery, installation, testing and handover milestones."
+    },
+    {
+      "id": "FIN-1",
+      "requirement_code": null,
+      "category": "FINANCIAL",
+      "obligation_type": "mandatory",
+      "page_number": 2,
+      "evidence_quotation": "Bidders must submit prices in Tunisian dinars (TND)."
+    },
+    {
+      "id": "FIN-2",
+      "requirement_code": null,
+      "category": "FINANCIAL",
+      "obligation_type": "mandatory",
+      "page_number": 2,
+      "evidence_quotation": "Prices must identify unit price, quantity, line total, applicable taxes and grand total."
+    },
+    {
+      "id": "FIN-3",
+      "requirement_code": null,
+      "category": "FINANCIAL",
+      "obligation_type": "mandatory",
+      "page_number": 2,
+      "evidence_quotation": "The price must include delivery, installation, configuration, training and warranty obligations."
+    },
+    {
+      "id": "FIN-4",
+      "requirement_code": null,
+      "category": "FINANCIAL",
+      "obligation_type": "mandatory",
+      "page_number": 2,
+      "evidence_quotation": "The financial offer must remain valid for 90 calendar days after the submission deadline."
+    },
+    {
+      "id": "EVAL-1",
+      "requirement_code": null,
+      "category": "EVALUATION",
+      "obligation_type": "evaluation",
+      "page_number": 3,
+      "evidence_quotation": "Technical compliance and quality 40 points Compliance with specifications, datasheets, warranty and proposed equipment quality."
+    },
+    {
+      "id": "EVAL-2",
+      "requirement_code": null,
+      "category": "EVALUATION",
+      "obligation_type": "evaluation",
+      "page_number": 3,
+      "evidence_quotation": "Relevant experience 20 points Evidence of comparable contracts and client references."
+    },
+    {
+      "id": "EVAL-3",
+      "requirement_code": null,
+      "category": "EVALUATION",
+      "obligation_type": "evaluation",
+      "page_number": 3,
+      "evidence_quotation": "Delivery and implementation plan 10 points Feasibility and clarity of delivery, installation and testing schedule."
+    },
+    {
+      "id": "EVAL-4",
+      "requirement_code": null,
+      "category": "EVALUATION",
+      "obligation_type": "evaluation",
+      "page_number": 3,
+      "evidence_quotation": "Financial offer 30 points Total evaluated price, completeness and clarity of the financial breakdown."
+    },
+    {
+      "id": "SUB-1",
+      "requirement_code": null,
+      "category": "SUBMISSION",
+      "obligation_type": "mandatory",
+      "page_number": 3,
+      "evidence_quotation": "Bids must be submitted as searchable PDF files."
+    },
+    {
+      "id": "SUB-2",
+      "requirement_code": null,
+      "category": "SUBMISSION",
+      "obligation_type": "mandatory",
+      "page_number": 3,
+      "evidence_quotation": "The subject line must include “BDR-IT-2026-014 – Bid Submission”."
+    },
+    {
+      "id": "SUB-3",
+      "requirement_code": null,
+      "category": "SUBMISSION",
+      "obligation_type": "optional",
+      "page_number": 3,
+      "evidence_quotation": "Late submissions may be rejected."
+    },
+    {
+      "id": "SUB-4",
+      "requirement_code": null,
+      "category": "SUBMISSION",
+      "obligation_type": "mandatory",
+      "page_number": 3,
+      "evidence_quotation": "Clarification questions must quote the relevant section and paragraph number."
+    },
+    {
+      "id": "CONT-1",
+      "requirement_code": null,
+      "category": "LEGAL",
+      "obligation_type": "contractual",
+      "page_number": 3,
+      "evidence_quotation": "• Payment: 30% after delivery and verification of equipment, 60% after successful installation and acceptance testing, and 10% after handover documentation is approved."
+    },
+    {
+      "id": "CONT-2",
+      "requirement_code": null,
+      "category": "LEGAL",
+      "obligation_type": "contractual",
+      "page_number": 3,
+      "evidence_quotation": "• Inspection: The procuring entity may inspect equipment before acceptance. Non-compliant or damaged items must be replaced by the supplier at no additional cost."
+    },
+    {
+      "id": "CONT-3",
+      "requirement_code": null,
+      "category": "LEGAL",
+      "obligation_type": "contractual",
+      "page_number": 3,
+      "evidence_quotation": "• Warranty: The supplier must coordinate warranty repairs and provide a response to support requests within two business days."
+    },
+    {
+      "id": "CONT-4",
+      "requirement_code": null,
+      "category": "LEGAL",
+      "obligation_type": "contractual",
+      "page_number": 3,
+      "evidence_quotation": "• Confidentiality: The supplier must protect any organizational information accessed during installation and must not disclose it to third parties."
+    },
+    {
+      "id": "CONT-5",
+      "requirement_code": null,
+      "category": "LEGAL",
+      "obligation_type": "contractual",
+      "page_number": 3,
+      "evidence_quotation": "• Acceptance: Final acceptance will be issued after all equipment is delivered, configured, tested and documented."
+    },
+    {
+      "id": "DECL-1",
+      "requirement_code": null,
+      "category": "ADMINISTRATIVE",
+      "obligation_type": "conditional",
+      "page_number": 4,
+      "evidence_quotation": "I/We certify that the information provided in this offer is accurate and that I/we have read and accept the requirements and conditions of this simulated tender, subject to any qualifications explicitly listed in the offer."
+    }
+  ]
+}

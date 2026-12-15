@@ -219,8 +219,16 @@ def process_analysis_job(
                 raise DocumentExtractionError(
                     "Combined extracted text exceeds the safe analysis limit."
                 )
+            doc_candidates = detect_requirements(source.id, result.blocks)
+            if result.text.strip() and not doc_candidates:
+                warning = (
+                    "No requirements were detected in this document despite extracted text; "
+                    "review the original file manually."
+                )
+                if warning not in result.warnings:
+                    result.warnings.append(warning)
             extracted.append((source, result))
-            candidates.extend(detect_requirements(source.id, result.blocks))
+            candidates.extend(doc_candidates)
 
         classifier = build_classifier(configuration)
         classified = classifier.classify(candidates)

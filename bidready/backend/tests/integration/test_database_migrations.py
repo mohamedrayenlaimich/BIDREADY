@@ -28,6 +28,10 @@ EXPECTED_TABLES = {
     "compliance_assessments",
     "compliance_reviews",
     "compliance_reports",
+    "bid_responses",
+    "response_evidence",
+    "bid_response_reviews",
+    "proposal_sections",
     "audit_logs",
 }
 

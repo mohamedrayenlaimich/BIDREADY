@@ -7,6 +7,10 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.security import AuthenticatedUser
+from app.intelligence.classification.requirements import (
+    classify_obligation,
+    extract_requirement_code,
+)
 from app.models.analysis import (
     DocumentExtraction,
     ExtractionJob,
@@ -211,6 +215,7 @@ def list_requirements(
             Requirement.organization_id == organization.id,
             Requirement.tender_id == tender_id,
         )
+        .distinct()
         .order_by(Requirement.created_at, Requirement.id)
     )
     return [
@@ -331,12 +336,23 @@ def _serialize_requirement(
         )
         for row, filename in rows
     ]
+    source_text = requirement.evidence_excerpt or requirement.description
+    section_heading = evidence[0].section_heading if evidence else requirement.source_reference
+    code = extract_requirement_code(source_text)
+    _, obligation_type, condition_text = classify_obligation(
+        source_text,
+        requirement.category.upper(),  # type: ignore[arg-type]
+        section_heading,
+    )
     return TenderRequirementResponse(
         id=requirement.id,
         title=requirement.title or requirement.description[:300],
         description=requirement.description,
         category=requirement.category.upper(),
         mandatory=requirement.mandatory,
+        requirement_code=code,
+        obligation_type=obligation_type,
+        condition_text=condition_text,
         confidence=requirement.confidence,
         review_status=requirement.review_status,
         evidence=evidence,

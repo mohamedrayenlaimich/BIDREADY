@@ -127,6 +127,15 @@ def extract_document(
     )
 
 
+def _starts_list_item(line: str) -> bool:
+    return bool(
+        re.match(
+            r"^(?:[•\-\*]\s+|[A-Z]?\d+[.)]\s+|\([a-z0-9]+\)\s+)",
+            line,
+        )
+    )
+
+
 def _extract_pdf(content: bytes, *, ocr_enabled: bool) -> ExtractedDocument:
     blocks: list[ExtractionBlock] = []
     warnings: list[str] = []
@@ -142,9 +151,15 @@ def _extract_pdf(content: bytes, *, ocr_enabled: bool) -> ExtractedDocument:
         page_count = pdf.page_count
         if page_count > MAX_DOCUMENT_PAGES:
             raise ExtractionLimitError("PDF exceeds the safe page-count limit.")
+        heading: str | None = None
         for page_index, page in enumerate(pdf):
             page_number = page_index + 1
-            page_text = normalize_text(page.get_text("text", sort=True))
+            raw_page_text = page.get_text("text", sort=True).replace("\x00", " ")
+            raw_lines = [
+                re.sub(r"[^\S\n]+", " ", ln).strip()
+                for ln in raw_page_text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+            ]
+            page_text = "\n".join(raw_lines).strip()
             if len(page_text) < 20:
                 scanned_pages += 1
                 if tesseract:
@@ -161,31 +176,58 @@ def _extract_pdf(content: bytes, *, ocr_enabled: bool) -> ExtractedDocument:
                         warnings.append(f"OCR timed out on page {page_number}.")
                     else:
                         if result.returncode == 0:
-                            page_text = normalize_text(
+                            ocr_text = normalize_text(
                                 result.stdout.decode("utf-8", errors="replace")
                             )
+                            raw_lines = ocr_text.splitlines()
+                            page_text = ocr_text
                         else:
                             warnings.append(f"OCR failed on page {page_number}.")
             if page_text:
-                heading: str | None = None
-                for line in page_text.splitlines():
-                    kind: Literal["heading", "paragraph"] = (
-                        "heading" if identify_heading(line) else "paragraph"
-                    )
-                    if kind == "heading":
-                        heading = line
-                    blocks.append(
-                        ExtractionBlock(
-                            kind=kind,
-                            text=line,
-                            page_number=page_number,
-                            section_heading=heading,
+                buffer: list[str] = []
+
+                def flush_buffer() -> None:
+                    if buffer:
+                        blocks.append(
+                            ExtractionBlock(
+                                kind="paragraph",
+                                text=" ".join(buffer),
+                                page_number=page_number,
+                                section_heading=heading,
+                            )
                         )
-                    )
+                        buffer.clear()
+
+                for line in raw_lines:
+                    if not line:
+                        flush_buffer()
+                        continue
+                    if identify_heading(line):
+                        flush_buffer()
+                        heading = line
+                        blocks.append(
+                            ExtractionBlock(
+                                kind="heading",
+                                text=line,
+                                page_number=page_number,
+                                section_heading=heading,
+                            )
+                        )
+                        continue
+                    if _starts_list_item(line):
+                        flush_buffer()
+                        buffer.append(line)
+                        continue
+                    buffer.append(line)
+                flush_buffer()
+
             table_finder = page.find_tables()
             for table in table_finder.tables:
                 for row in table.extract():
-                    cells = [normalize_text(cell or "") for cell in row]
+                    cells = [
+                        " ".join(normalize_text(cell or "").splitlines())
+                        for cell in row
+                    ]
                     row_text = " | ".join(cell for cell in cells if cell)
                     if row_text:
                         blocks.append(
@@ -193,6 +235,7 @@ def _extract_pdf(content: bytes, *, ocr_enabled: bool) -> ExtractedDocument:
                                 kind="table",
                                 text=row_text,
                                 page_number=page_number,
+                                section_heading=heading,
                             )
                         )
     if scanned_pages and not tesseract:

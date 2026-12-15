@@ -2,6 +2,12 @@
 
 from app.models.audit import AuditLog
 from app.models.analysis import DocumentExtraction, ExtractionJob, RequirementEvidence, TenderAnalysis
+from app.models.bid_assistant import (
+    BidResponse,
+    BidResponseReview,
+    ProposalSection,
+    ResponseEvidence,
+)
 from app.models.compliance import (
     ComplianceAssessment,
     ComplianceItem,
@@ -18,7 +24,11 @@ from app.models.user import UserProfile
 
 __all__ = [
     "AuditLog",
+    "BidResponse",
+    "BidResponseReview",
     "CompanyDocument",
+    "ProposalSection",
+    "ResponseEvidence",
     "ComplianceItem",
     "ComplianceAssessment",
     "ComplianceReport",
