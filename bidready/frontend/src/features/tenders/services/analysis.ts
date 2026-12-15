@@ -10,6 +10,12 @@ export type RequirementCategory =
   | "SUBMISSION"
   | "EVALUATION";
 export type RequirementReviewStatus = "NEEDS_REVIEW" | "VERIFIED" | "REJECTED";
+export type ObligationType =
+  | "mandatory"
+  | "conditional"
+  | "optional"
+  | "evaluation"
+  | "contractual";
 
 export interface ExtractionJob {
   id: string;
@@ -52,6 +58,9 @@ export interface TenderRequirement {
   description: string;
   category: RequirementCategory;
   mandatory: boolean;
+  requirement_code?: string | null;
+  obligation_type?: ObligationType;
+  condition_text?: string | null;
   confidence: number | null;
   review_status: RequirementReviewStatus;
   evidence: RequirementEvidence[];

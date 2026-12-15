@@ -5,6 +5,7 @@ import { z } from "zod";
 import { getApiErrorMessage } from "../../../lib/api-client";
 import { TenderCompliancePanel } from "../components/TenderCompliancePanel";
 import { TenderAnalysisPanel } from "../components/TenderAnalysisPanel";
+import { TenderBidAssistantPanel } from "../components/TenderBidAssistantPanel";
 import { getTender, updateTender, type TenderStatus } from "../services/tenders";
 
 const statuses: TenderStatus[] = [
@@ -168,6 +169,7 @@ export function TenderDetailsPage() {
       </form>
       <TenderAnalysisPanel tenderId={tenderId} />
       <TenderCompliancePanel tenderId={tenderId} />
+      <TenderBidAssistantPanel tenderId={tenderId} />
     </section>
   );
 }

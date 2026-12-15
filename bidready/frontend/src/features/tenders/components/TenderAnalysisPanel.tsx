@@ -289,11 +289,26 @@ function RequirementCard({
     <article className={`requirement-card review-${requirement.review_status.toLowerCase()}`}>
       <div className="requirement-card-heading">
         <div>
+          {requirement.requirement_code && (
+            <span className="status-badge">{requirement.requirement_code}</span>
+          )}
           <span className="status-badge">{requirement.category}</span>
           <span className={`status-badge review-badge review-${requirement.review_status.toLowerCase()}`}>
             {requirement.review_status.replaceAll("_", " ")}
           </span>
-          <span className="requirement-mandatory">{requirement.mandatory ? "Mandatory" : "Optional / unclear"}</span>
+          <span className="requirement-mandatory">
+            {requirement.obligation_type === "conditional"
+              ? "Conditional"
+              : requirement.obligation_type === "evaluation"
+                ? "Evaluation criterion"
+                : requirement.obligation_type === "contractual"
+                  ? "Contractual"
+                  : requirement.obligation_type === "optional"
+                    ? "Optional"
+                    : requirement.mandatory
+                      ? "Mandatory"
+                      : "Optional / unclear"}
+          </span>
         </div>
         {requirement.confidence !== null && (
           <span className="confidence-label" aria-label={`Extraction confidence ${Math.round(requirement.confidence * 100)} percent`}>
@@ -323,7 +338,12 @@ function RequirementCard({
       ) : (
         <>
           <h4>{requirement.title}</h4>
-          <p className="requirement-description">{requirement.description}</p>
+          {requirement.description.trim() !== requirement.title.trim() && (
+            <p className="requirement-description">{requirement.description}</p>
+          )}
+          {requirement.condition_text && (
+            <p className="field-help">{requirement.condition_text}</p>
+          )}
         </>
       )}
       {requirement.evidence.map((evidence) => (
