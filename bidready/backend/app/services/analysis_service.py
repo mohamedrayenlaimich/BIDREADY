@@ -7,10 +7,15 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.security import AuthenticatedUser
+from app.intelligence.classification.context import analyze_clause
 from app.intelligence.classification.requirements import (
     classify_obligation,
     extract_requirement_code,
+    score_classification_confidence,
+    score_evidence_confidence,
 )
+from app.intelligence.extraction.document import ExtractionBlock
+from app.intelligence.validation.evidence import validate_evidence
 from app.models.analysis import (
     DocumentExtraction,
     ExtractionJob,
@@ -338,27 +343,137 @@ def _serialize_requirement(
     ]
     source_text = requirement.evidence_excerpt or requirement.description
     section_heading = evidence[0].section_heading if evidence else requirement.source_reference
+    primary_page = evidence[0].page_number if evidence else requirement.source_page
+    primary_document_id = (
+        evidence[0].source_document_id if evidence else requirement.source_document_id
+    )
+    category = requirement.category.upper()  # type: ignore[assignment]
     code = extract_requirement_code(source_text)
+    clause_analysis = analyze_clause(source_text, section_heading)
     _, obligation_type, condition_text = classify_obligation(
         source_text,
-        requirement.category.upper(),  # type: ignore[arg-type]
+        category,  # type: ignore[arg-type]
         section_heading,
     )
+    classification_confidence = score_classification_confidence(
+        source_text,
+        category,  # type: ignore[arg-type]
+        section_heading,
+        clause_analysis,
+    )
+
+    extraction_row = None
+    if primary_document_id is not None:
+        extraction_row = session.execute(
+            select(
+                DocumentExtraction.extracted_text,
+                DocumentExtraction.blocks,
+                DocumentExtraction.page_count,
+            ).where(
+                DocumentExtraction.analysis_id == analysis_id,
+                DocumentExtraction.organization_id == requirement.organization_id,
+                DocumentExtraction.source_document_id == primary_document_id,
+            )
+        ).first()
+
+    extraction_confidence: float | None = None
+    evidence_quality: str | None = None
+    warnings = list(clause_analysis.ambiguity_warnings)
+    if obligation_type == "conditional":
+        warnings.append("Conditional requirement; confirm whether it applies.")
+    if extraction_row is not None:
+        extracted_text, blocks, page_count = extraction_row
+        matched_block = _find_evidence_block(
+            blocks,
+            source_text,
+            primary_page,
+            section_heading,
+        )
+        if matched_block is not None:
+            extraction_confidence, extraction_warnings = score_evidence_confidence(
+                matched_block,
+                source_text,
+            )
+            validation = validate_evidence(
+                source_text,
+                extracted_text,
+                page_number=primary_page,
+                page_count=page_count,
+                ocr_derived=matched_block.ocr_derived,
+                reconstructed=matched_block.reconstructed,
+            )
+            evidence_quality = validation.quality
+            warnings.extend(validation.warnings)
+            warnings.extend(extraction_warnings)
+    if evidence_quality is None:
+        validation = validate_evidence(
+            source_text,
+            source_text,
+            page_number=primary_page,
+        )
+        evidence_quality = validation.quality
     return TenderRequirementResponse(
         id=requirement.id,
         title=requirement.title or requirement.description[:300],
         description=requirement.description,
-        category=requirement.category.upper(),
+        category=category,
         mandatory=requirement.mandatory,
         requirement_code=code,
         obligation_type=obligation_type,
         condition_text=condition_text,
         confidence=requirement.confidence,
+        extraction_confidence=extraction_confidence,
+        classification_confidence=classification_confidence,
+        evidence_quality=evidence_quality,  # type: ignore[arg-type]
+        actor=clause_analysis.actor,
+        lifecycle_stage=clause_analysis.lifecycle_stage,
+        clause_type=clause_analysis.clause_type,
+        warnings=list(dict.fromkeys(warnings)),
         review_status=requirement.review_status,
         evidence=evidence,
         created_at=requirement.created_at,
         updated_at=requirement.updated_at,
     )
+
+
+def _find_evidence_block(
+    blocks: list[dict[str, object]],
+    excerpt: str,
+    page_number: int | None,
+    section_heading: str | None,
+) -> ExtractionBlock | None:
+    candidates: list[tuple[int, ExtractionBlock]] = []
+    for raw in blocks or []:
+        if not isinstance(raw, dict):
+            continue
+        kind = str(raw.get("kind") or "paragraph")
+        if kind == "heading":
+            continue
+        text = str(raw.get("text") or "")
+        if not text or excerpt not in text:
+            continue
+        block = ExtractionBlock(
+            kind=kind,  # type: ignore[arg-type]
+            text=text,
+            page_number=raw.get("page_number") if isinstance(raw.get("page_number"), int) else None,
+            section_heading=(
+                str(raw["section_heading"])
+                if raw.get("section_heading") is not None
+                else None
+            ),
+            ocr_derived=bool(raw.get("ocr_derived")),
+            reconstructed=bool(raw.get("reconstructed")),
+        )
+        score = 0
+        if page_number is None or block.page_number == page_number:
+            score += 2
+        if section_heading is None or block.section_heading == section_heading:
+            score += 1
+        candidates.append((score, block))
+    if not candidates:
+        return None
+    candidates.sort(key=lambda item: item[0], reverse=True)
+    return candidates[0][1]
 
 
 def _get_requirement(

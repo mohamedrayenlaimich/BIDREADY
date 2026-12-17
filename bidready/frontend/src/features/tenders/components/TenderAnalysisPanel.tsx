@@ -33,6 +33,49 @@ const statusLabels = {
   FAILED: "Failed",
 } as const;
 
+const evidenceQualityLabels = {
+  exact: "exact quote",
+  reconstructed: "reconstructed text — verify layout",
+  ocr: "OCR text — verify scan",
+  incomplete: "partial sentence — review context",
+} as const;
+
+const actorLabels: Record<string, string> = {
+  bidder: "Bidder",
+  candidate: "Candidate",
+  selected_bidder: "Selected bidder",
+  contractor: "Contractor",
+  supplier: "Supplier",
+  contracting_authority: "Contracting authority",
+  evaluation_committee: "Evaluation committee",
+};
+
+const lifecycleLabels: Record<string, string> = {
+  pre_submission: "Before submission",
+  submission: "Submission",
+  bid_validity: "Bid validity",
+  evaluation: "Evaluation",
+  award: "Award",
+  post_award: "After award",
+  delivery: "Delivery",
+  inspection: "Inspection/testing",
+  acceptance: "Acceptance",
+  warranty: "Warranty",
+};
+
+function reviewConfidenceLabel(requirement: TenderRequirement): string | null {
+  const scores = [
+    requirement.extraction_confidence,
+    requirement.classification_confidence,
+    requirement.confidence,
+  ].filter((score): score is number => typeof score === "number");
+  if (scores.length === 0) return null;
+  const lowest = Math.min(...scores);
+  if (lowest >= 0.8) return "High confidence";
+  if (lowest >= 0.6) return "Medium confidence";
+  return "Low confidence";
+}
+
 export function TenderAnalysisPanel({ tenderId }: { tenderId: string }) {
   const queryClient = useQueryClient();
   const [category, setCategory] = useState<RequirementCategory | "">("");
@@ -285,6 +328,20 @@ function RequirementCard({
     setEditing(false);
   }
 
+  const confidenceLabel = reviewConfidenceLabel(requirement);
+  const evidenceQualityLabel = requirement.evidence_quality
+    ? evidenceQualityLabels[requirement.evidence_quality]
+    : null;
+  const contextParts = [
+    requirement.actor && requirement.actor !== "unknown"
+      ? actorLabels[requirement.actor] ?? requirement.actor.replaceAll("_", " ")
+      : null,
+    requirement.lifecycle_stage && requirement.lifecycle_stage !== "unknown"
+      ? lifecycleLabels[requirement.lifecycle_stage] ?? requirement.lifecycle_stage.replaceAll("_", " ")
+      : null,
+  ].filter(Boolean);
+  const warnings = requirement.warnings ?? [];
+
   return (
     <article className={`requirement-card review-${requirement.review_status.toLowerCase()}`}>
       <div className="requirement-card-heading">
@@ -310,12 +367,25 @@ function RequirementCard({
                       : "Optional / unclear"}
           </span>
         </div>
-        {requirement.confidence !== null && (
-          <span className="confidence-label" aria-label={`Extraction confidence ${Math.round(requirement.confidence * 100)} percent`}>
-            {Math.round(requirement.confidence * 100)}% confidence
-          </span>
-        )}
+        <div className="requirement-quality">
+          {evidenceQualityLabel && (
+            <span className="confidence-label">Evidence: {evidenceQualityLabel}</span>
+          )}
+          {confidenceLabel && (
+            <span className="confidence-label" aria-label={`Review confidence: ${confidenceLabel}`}>
+              {confidenceLabel}
+            </span>
+          )}
+        </div>
       </div>
+      {contextParts.length > 0 && (
+        <p className="field-help requirement-context">{contextParts.join(" · ")}</p>
+      )}
+      {warnings.length > 0 && (
+        <ul className="analysis-warning requirement-warnings" aria-label="Review warnings">
+          {warnings.map((warning) => <li key={warning}>{warning}</li>)}
+        </ul>
+      )}
       {editing ? (
         <form className="requirement-edit-form" onSubmit={(event) => void submit(event)}>
           <label>Title<input name="title" defaultValue={requirement.title} required maxLength={300} /></label>

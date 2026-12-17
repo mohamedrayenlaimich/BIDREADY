@@ -1,0 +1,120 @@
+{
+  "document_id": "fr-synthetic-2026-001",
+  "title": "Synthetic French procurement notice: IT equipment supply, submission and evaluation",
+  "pdf_path": "tests/fixtures/BidReady_Sample_Tender_FR_Synthetic.pdf",
+  "verified_by": "Synthetic regression fixture authored for BidReady tests on 2026-12-17; not the confidential uploaded tender and not a substitute for lawyer review.",
+  "expected_requirements": [
+    {
+      "id": "FR-1",
+      "requirement_code": null,
+      "category": "ADMINISTRATIVE",
+      "obligation_type": "mandatory",
+      "page_number": 1,
+      "evidence_quotation": "Le soumissionnaire doit fournir une attestation fiscale valide et une attestation CNSS."
+    },
+    {
+      "id": "FR-2",
+      "requirement_code": null,
+      "category": "ELIGIBILITY",
+      "obligation_type": "mandatory",
+      "page_number": 1,
+      "evidence_quotation": "Les soumissionnaires doivent justifier d'au moins deux références de marchés similaires au cours des cinq dernières années."
+    },
+    {
+      "id": "FR-3",
+      "requirement_code": null,
+      "category": "ELIGIBILITY",
+      "obligation_type": "conditional",
+      "page_number": 1,
+      "evidence_quotation": "Le soumissionnaire doit fournir l'autorisation du fabricant, le cas échéant."
+    },
+    {
+      "id": "FR-4",
+      "requirement_code": null,
+      "category": "TECHNICAL",
+      "obligation_type": "optional",
+      "page_number": 1,
+      "evidence_quotation": "Le soumissionnaire peut proposer une variante technique facultative."
+    },
+    {
+      "id": "FR-5",
+      "requirement_code": null,
+      "category": "SUBMISSION",
+      "obligation_type": "mandatory",
+      "page_number": 1,
+      "evidence_quotation": "Le soumissionnaire ne peut en aucun cas modifier son offre pendant la période de validité."
+    },
+    {
+      "id": "FR-6",
+      "requirement_code": null,
+      "category": "TECHNICAL",
+      "obligation_type": "optional",
+      "page_number": 1,
+      "evidence_quotation": "Le soumissionnaire n'est pas tenu de fournir un échantillon préalable."
+    },
+    {
+      "id": "FR-7",
+      "requirement_code": null,
+      "category": "FINANCIAL",
+      "obligation_type": "mandatory",
+      "page_number": 2,
+      "evidence_quotation": "Les prix offerts doivent être fermes et non révisables en dinars tunisiens (TTC)."
+    },
+    {
+      "id": "FR-8",
+      "requirement_code": null,
+      "category": "SUBMISSION",
+      "obligation_type": "mandatory",
+      "page_number": 2,
+      "evidence_quotation": "Les offres doivent être soumises en ligne sur TUNEPS avant la date limite."
+    },
+    {
+      "id": "FR-9",
+      "requirement_code": null,
+      "category": "TECHNICAL",
+      "obligation_type": "mandatory",
+      "page_number": 2,
+      "evidence_quotation": "Le matériel livré doit être neuf et conforme aux spécifications techniques du processeur."
+    },
+    {
+      "id": "FR-10",
+      "requirement_code": null,
+      "category": "EVALUATION",
+      "obligation_type": "evaluation",
+      "page_number": 2,
+      "evidence_quotation": "Note technique | 60 points | Conformité technique et qualité."
+    },
+    {
+      "id": "FR-11",
+      "requirement_code": null,
+      "category": "EVALUATION",
+      "obligation_type": "evaluation",
+      "page_number": 2,
+      "evidence_quotation": "Offre financière | 40 points | Prix total évalué."
+    },
+    {
+      "id": "FR-12",
+      "requirement_code": null,
+      "category": "LEGAL",
+      "obligation_type": "contractual",
+      "page_number": 2,
+      "evidence_quotation": "Le fournisseur garantit le matériel à livrer contre tout vice de fabrication ou défaut de matière."
+    },
+    {
+      "id": "FR-13",
+      "requirement_code": null,
+      "category": "LEGAL",
+      "obligation_type": "contractual",
+      "page_number": 2,
+      "evidence_quotation": "Le fournisseur doit livrer le matériel installé dans un délai de trente jours."
+    },
+    {
+      "id": "FR-14",
+      "requirement_code": null,
+      "category": "LEGAL",
+      "obligation_type": "contractual",
+      "page_number": 2,
+      "evidence_quotation": "Le soumissionnaire ne doit pas divulguer les informations confidentielles de l'administration."
+    }
+  ]
+}

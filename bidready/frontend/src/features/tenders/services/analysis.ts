@@ -16,6 +16,7 @@ export type ObligationType =
   | "optional"
   | "evaluation"
   | "contractual";
+export type EvidenceQuality = "exact" | "reconstructed" | "ocr" | "incomplete";
 
 export interface ExtractionJob {
   id: string;
@@ -62,6 +63,13 @@ export interface TenderRequirement {
   obligation_type?: ObligationType;
   condition_text?: string | null;
   confidence: number | null;
+  extraction_confidence?: number | null;
+  classification_confidence?: number | null;
+  evidence_quality?: EvidenceQuality | null;
+  actor?: string | null;
+  lifecycle_stage?: string | null;
+  clause_type?: string | null;
+  warnings?: string[];
   review_status: RequirementReviewStatus;
   evidence: RequirementEvidence[];
   created_at: string;

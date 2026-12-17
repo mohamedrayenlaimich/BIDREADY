@@ -41,3 +41,8 @@ Or via `pytest`:
 ```
 
 3. Re-run `.\.venv\Scripts\python.exe -m tests.benchmark.run_benchmark` to see overall and per-document metrics.
+
+## Current Datasets and Limits
+
+- `bdr-it-2026-014`: English simulated IT-equipment tender fixture, manually annotated.
+- `fr-synthetic-2026-001`: synthetic French regression fixture covering categories, conditional/optional/contractual obligations, prohibition and negation. It is not the confidential uploaded French tender and does not replace human validation of that document.

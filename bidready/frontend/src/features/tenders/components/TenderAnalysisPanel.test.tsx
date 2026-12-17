@@ -175,6 +175,28 @@ describe("tender analysis panel", () => {
     expect(await screen.findByText("Queued")).toBeTruthy();
   });
 
+  it("shows qualitative confidence, actor context, and review warnings", async () => {
+    analysisMocks.listRequirements.mockResolvedValue([
+      {
+        ...requirements[0],
+        actor: "bidder",
+        lifecycle_stage: "submission",
+        evidence_quality: "exact",
+        extraction_confidence: 0.9,
+        classification_confidence: 0.86,
+        warnings: ["Conditional requirement; confirm whether it applies."],
+      },
+      requirements[1],
+    ]);
+    renderPanel();
+    await screen.findByText("Submit a tax certificate");
+    expect(screen.getByText("Evidence: exact quote")).toBeTruthy();
+    expect(screen.getAllByText("High confidence")).toHaveLength(2);
+    expect(screen.getByText("Bidder · Submission")).toBeTruthy();
+    expect(screen.getByText("Conditional requirement; confirm whether it applies.")).toBeTruthy();
+    expect(screen.queryByText(/% confidence/)).toBeNull();
+  });
+
   it("saves reviewer edits", async () => {
     renderPanel();
     await screen.findByText("Completed");

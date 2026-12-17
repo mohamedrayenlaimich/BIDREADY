@@ -26,6 +26,10 @@ from app.intelligence.providers.classifier import (
     ClassificationError,
     build_classifier,
 )
+from app.intelligence.validation.evidence import (
+    EvidenceOccurrence,
+    validate_evidence,
+)
 from app.models.analysis import (
     DocumentExtraction,
     ExtractionJob,
@@ -234,13 +238,32 @@ def process_analysis_job(
         classified = classifier.classify(candidates)
         if len(classified) != len(candidates):
             raise ClassificationError("The classifier returned an incomplete result.")
-        extracted_text_by_document = {
-            source.id: result.text for source, result in extracted
+        extracted_by_document = {
+            source.id: result for source, result in extracted
         }
         for candidate in classified:
-            source_text = extracted_text_by_document.get(candidate.source_document_id)
-            if source_text is None or candidate.evidence_excerpt not in source_text:
-                raise EvidenceValidationError()
+            occurrences = candidate.occurrences or (
+                EvidenceOccurrence(
+                    source_document_id=candidate.source_document_id,
+                    page_number=candidate.page_number,
+                    section_heading=candidate.section_heading,
+                    evidence_excerpt=candidate.evidence_excerpt,
+                ),
+            )
+            for occurrence in occurrences:
+                result = extracted_by_document.get(occurrence.source_document_id)
+                if result is None:
+                    raise EvidenceValidationError()
+                validation = validate_evidence(
+                    occurrence.evidence_excerpt,
+                    result.text,
+                    page_number=occurrence.page_number,
+                    page_count=result.page_count,
+                    ocr_derived=occurrence.ocr_derived,
+                    reconstructed=occurrence.reconstructed,
+                )
+                if not validation.valid:
+                    raise EvidenceValidationError()
         _persist_results(
             job_id,
             analysis_id,
@@ -342,18 +365,38 @@ def _persist_results(
             )
             session.add(requirement)
             session.flush()
-            source = source_by_id[candidate.source_document_id]
-            session.add(
-                RequirementEvidence(
-                    organization_id=organization_id,
-                    analysis_id=analysis_id,
-                    requirement_id=requirement.id,
-                    source_document_id=source.id,
+            occurrences = candidate.occurrences or (
+                EvidenceOccurrence(
+                    source_document_id=candidate.source_document_id,
                     page_number=candidate.page_number,
                     section_heading=candidate.section_heading,
                     evidence_excerpt=candidate.evidence_excerpt,
-                )
+                ),
             )
+            seen_occurrences: set[tuple[UUID, int | None, str]] = set()
+            for occurrence in occurrences:
+                source = source_by_id.get(occurrence.source_document_id)
+                if source is None:
+                    continue
+                occurrence_key = (
+                    source.id,
+                    occurrence.page_number,
+                    occurrence.evidence_excerpt,
+                )
+                if occurrence_key in seen_occurrences:
+                    continue
+                seen_occurrences.add(occurrence_key)
+                session.add(
+                    RequirementEvidence(
+                        organization_id=organization_id,
+                        analysis_id=analysis_id,
+                        requirement_id=requirement.id,
+                        source_document_id=source.id,
+                        page_number=occurrence.page_number,
+                        section_heading=occurrence.section_heading,
+                        evidence_excerpt=occurrence.evidence_excerpt,
+                    )
+                )
         job.status = "COMPLETED"
         job.completed_at = now
         job.error_code = None

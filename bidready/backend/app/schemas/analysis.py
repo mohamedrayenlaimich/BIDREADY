@@ -17,6 +17,7 @@ RequirementCategory = Literal[
 ReviewStatus = Literal["NEEDS_REVIEW", "VERIFIED", "REJECTED"]
 AnalysisStatus = Literal["PENDING", "PROCESSING", "COMPLETED", "FAILED"]
 ObligationType = Literal["mandatory", "conditional", "optional", "evaluation", "contractual"]
+EvidenceQuality = Literal["exact", "reconstructed", "ocr", "incomplete"]
 
 
 class AnalysisJobResponse(BaseModel):
@@ -52,6 +53,13 @@ class TenderRequirementResponse(BaseModel):
     obligation_type: ObligationType = "mandatory"
     condition_text: str | None = None
     confidence: float | None = Field(ge=0, le=1)
+    extraction_confidence: float | None = Field(default=None, ge=0, le=1)
+    classification_confidence: float | None = Field(default=None, ge=0, le=1)
+    evidence_quality: EvidenceQuality | None = None
+    actor: str | None = None
+    lifecycle_stage: str | None = None
+    clause_type: str | None = None
+    warnings: list[str] = Field(default_factory=list)
     review_status: ReviewStatus
     evidence: list[RequirementEvidenceResponse]
     created_at: datetime

@@ -111,6 +111,13 @@ def test_analysis_job_lifecycle_duplicate_protection_and_requirement_review(
     requirement = listed.json()[0]
     assert requirement["category"] == "ADMINISTRATIVE"
     assert requirement["review_status"] == "NEEDS_REVIEW"
+    assert requirement["actor"] == "bidder"
+    assert requirement["clause_type"] == "obligation"
+    assert requirement["lifecycle_stage"] == "submission"
+    assert requirement["evidence_quality"] == "exact"
+    assert requirement["extraction_confidence"] is not None
+    assert requirement["classification_confidence"] is not None
+    assert isinstance(requirement["warnings"], list)
     assert requirement["evidence"][0]["page_number"] == 1
     assert requirement["evidence"][0]["evidence_excerpt"] == (
         "The bidder must submit a valid tax certificate."
